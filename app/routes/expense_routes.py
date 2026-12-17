@@ -6,7 +6,7 @@ from app.utils.validators import ValidationError, validate_date_range, validate_
 expense_bp = Blueprint("expenses", __name__, url_prefix="/expenses")
 logger = logging.getLogger(__name__)
 
-def _database_path(): return current_app.config.get("DATABASE_PATH")
+def _database_path(): return current_app.config.get("MAIN_DATABASE_PATH")
 
 @expense_bp.errorhandler(ValidationError)
 def handle_validation_error(error): return jsonify({"error": str(error)}), 400
@@ -57,3 +57,10 @@ def get_category_summary():
     args = request.args
     validate_date_range(args.get("start_date"), args.get("end_date"))
     return jsonify(expense_service.category_summary(args.get("start_date"), args.get("end_date"), args.get("person"), _database_path()))
+
+@expense_bp.get("/health")
+def expense_health():
+    return jsonify({
+        "status": "success",
+        "module": "expense"
+    }), 200
